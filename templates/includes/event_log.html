@@ -1,0 +1,21 @@
+{% for event in recent_events %}
+<div class="border-l-4 border-blue-500 bg-gray-800/50 p-3 mb-2 rounded-r transition-all hover:bg-gray-800">
+    <div class="flex justify-between items-start">
+        <div>
+            <span class="font-bold text-white text-sm">Year {{ event.simulated_year }} Decay Event</span>
+            <div class="text-xs text-gray-400 mt-1">
+                Storage: <span class="text-red-400">{{ event.storage_before|floatformat:1 }}%</span> &rarr; <span
+                    class="text-red-400">{{ event.storage_after|floatformat:1 }}%</span>
+            </div>
+        </div>
+        <span class="text-[10px] text-gray-600 font-mono">{{ event.timestamp|date:"H:i:s" }}</span>
+    </div>
+    <div class="mt-2 text-xs text-gray-400 bg-gray-900/50 p-2 rounded">
+        Updates: {{ event.degraded_count }} items degraded.
+    </div>
+</div>
+{% empty %}
+<div class="text-gray-600 text-center py-8 italic text-sm">
+    Waiting for simulation to begin...
+</div>
+{% endfor %}

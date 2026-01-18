@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="lg:col-span-2 space-y-8">
+        <!-- Storage Meter -->
+        <div id="storage-meter-container" hx-get="{% url 'index' %}" hx-select="#storage-meter-container"
+            hx-target="#storage-meter-container" hx-trigger="every 5s">
+            {% include "includes/storage_meter.html" %}
+        </div>
+
+        <!-- Controls -->
+        <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg relative overflow-hidden">
+            <div
+                class="absolute top-0 right-0 w-32 h-32 bg-primary blur-3xl opacity-10 rounded-full pointer-events-none">
+            </div>
+
+            <h3 class="text-xl font-bold mb-6 text-white flex items-center">
+                <span class="bg-gray-700 p-1 rounded mr-2"><svg class="w-5 h-5" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4">
+                        </path>
+                    </svg></span>
+                Simulation Controls
+            </h3>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 items-center">
+                <button hx-post="{% url 'start' %}" hx-swap="innerHTML" hx-target="#sim-status"
+                    class="group relative bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-lg transition-all shadow-lg hover:shadow-emerald-900/50">
+                    <span class="flex items-center justify-center space-x-2">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd"
+                                d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
+                                clip-rule="evenodd"></path>
+                        </svg>
+                        <span>Start</span>
+                    </span>
+                </button>
+                <button hx-post="{% url 'pause' %}" hx-swap="innerHTML" hx-target="#sim-status"
+                    class="bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 px-4 rounded-lg transition-all shadow-lg hover:shadow-amber-900/50">
+                    <span class="flex items-center justify-center space-x-2">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd"
+                                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                clip-rule="evenodd"></path>
+                        </svg>
+                        <span>Pause</span>
+                    </span>
+                </button>
+                <button hx-post="{% url 'reset' %}" hx-swap="innerHTML" hx-target="#sim-status"
+                    class="bg-red-600 hover:bg-red-500 text-white font-bold py-3 px-4 rounded-lg transition-all shadow-lg hover:shadow-red-900/50">
+                    <span class="flex items-center justify-center space-x-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
+                            </path>
+                        </svg>
+                        <span>Reset</span>
+                    </span>
+                </button>
+                <div class="text-center bg-gray-900 rounded-lg p-2 border border-gray-700">
+                    <div class="text-[10px] text-gray-500 uppercase tracking-wide mb-1">Status</div>
+                    <div id="sim-status" class="font-mono text-sm font-bold">
+                        {% if state.is_running %}
+                        <span class="text-emerald-500 animate-pulse">Running</span>
+                        {% else %}
+                        <span class="text-gray-500">Idle</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 flex items-end justify-between bg-gray-900/50 p-6 rounded-lg border border-gray-700/50">
+                <div>
+                    <span class="text-gray-400 font-medium block mb-1">Simulated Year</span>
+                    <span class="text-xs text-gray-600">Preservation Timeline</span>
+                </div>
+                <div class="text-5xl font-bold font-mono text-primary flex items-baseline">
+                    <span id="current-year">{{ current_year }}</span>
+                    <span class="text-lg text-gray-600 ml-2">/ 60</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div
+                class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg relative overflow-hidden group hover:border-primary/50 transition-colors">
+                <div class="text-gray-400 text-xs uppercase tracking-wider mb-2 font-semibold">Knowledge Value</div>
+                <div id="knowledge-score" class="text-4xl font-bold text-white">{{ knowledge_score }}%</div>
+            </div>
+            <div
+                class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg relative overflow-hidden group hover:border-purple-500/50 transition-colors">
+                <div class="text-gray-400 text-xs uppercase tracking-wider mb-2 font-semibold">Clusters Active</div>
+                <div id="cluster-count" class="text-4xl font-bold text-white">{{ cluster_count }}</div>
+            </div>
+            <div
+                class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg relative overflow-hidden group hover:border-red-500/50 transition-colors">
+                <div class="text-gray-400 text-xs uppercase tracking-wider mb-2 font-semibold">Items Degraded</div>
+                <div id="degraded-count" class="text-4xl font-bold text-white">{{ degraded_count }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="lg:col-span-1">
+        <div class="bg-gray-800 rounded-xl border border-gray-700 shadow-lg h-full flex flex-col overflow-hidden">
+            <div class="p-4 border-b border-gray-700 bg-gray-800 flex justify-between items-center">
+                <h3 class="font-bold text-gray-200">Decay Event Log</h3>
+                <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+            </div>
+            <div id="event-log-container" class="relative flex-grow bg-gray-900/50">
+                <div id="event-log" class="p-4 overflow-y-auto absolute inset-0 space-y-3" hx-get="{% url 'index' %}"
+                    hx-select="#event-log" hx-target="#event-log" hx-trigger="every 5s">
+                    {% include "includes/event_log.html" %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Comparison Chart -->
+<div class="mt-8 bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg relative overflow-hidden">
+    <h3 class="text-xl font-bold mb-4 text-white">Preservation Strategy Comparison</h3>
+    <div style="height: 300px;">
+        <canvas id="comparisonChart"></canvas>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Wait for Chart.js
+        if (typeof Chart === 'undefined') return;
+
+        const ctx = document.getElementById('comparisonChart').getContext('2d');
+        const data = {{ comparison_data| safe
+    }};
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: data.labels,
+            datasets: data.datasets.map(ds => ({
+                label: ds.label,
+                data: ds.data,
+                borderColor: ds.color,
+                backgroundColor: ds.color + '20', // Opacity
+                borderWidth: 3,
+                tension: 0.4,
+                fill: false
+            }))
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                intersect: false,
+                mode: 'index',
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    grid: { color: '#374151' },
+                    ticks: { color: '#9CA3AF' },
+                    title: { display: true, text: 'Knowledge Value Preserved (%)', color: '#6B7280' }
+                },
+                x: {
+                    grid: { color: '#374151' },
+                    ticks: { color: '#9CA3AF' },
+                    title: { display: true, text: 'Simulated Years', color: '#6B7280' }
+                }
+            },
+            plugins: {
+                legend: {
+                    labels: { color: '#D1D5DB' }
+                }
+            }
+        }
+    });
+    });
+</script>
+
+<!-- Polling for High Frequency Updates (Year, Stats) -->
+<div hx-get="{% url 'status' %}" hx-trigger="every 1s" hx-swap="none"></div>
+
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto">
+    <h1 class="text-3xl font-bold mb-6">Knowledge Clusters</h1>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Graph Visualization -->
+        <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg flex flex-col">
+            <h3 class="card-title text-xl font-bold mb-4">Cluster Map</h3>
+            <div id="cluster-graph"
+                class="flex-grow bg-gray-900 rounded-lg border border-gray-700 relative overflow-hidden flex items-center justify-center min-h-[400px]">
+                <p class="text-gray-500 text-sm">Visualization requires live data.</p>
+                <!-- Placeholder for D3 -->
+            </div>
+        </div>
+
+        <!-- Cluster List -->
+        <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg">
+            <h3 class="card-title text-xl font-bold mb-4">Cluster Details</h3>
+            <div id="cluster-details" class="space-y-4 max-h-[600px] overflow-y-auto pr-2">
+                {% for cluster in clusters %}
+                <div class="p-4 border border-gray-700 rounded-lg bg-gray-750 hover:bg-gray-700 transition-colors"
+                    x-data="{ open: false }">
+                    <div class="flex justify-between items-center cursor-pointer" @click="open = !open">
+                        <span class="font-semibold text-lg">{{ cluster.name }}</span>
+                        <span class="px-2 py-1 bg-gray-900 text-xs rounded-full text-gray-400">{{
+                            cluster.dataitem_set.count }} items</span>
+                    </div>
+
+                    <div x-show="open" class="mt-4 pt-4 border-t border-gray-600 text-sm space-y-2 text-gray-300"
+                        x-transition>
+                        <p><strong class="text-gray-400">Topic:</strong> {{ cluster.topic_keywords|join:", " }}</p>
+                        <p><strong class="text-gray-400">Representative:</strong>
+                            <span class="text-primary">{{ cluster.get_preserved_item.title|default:"None" }}</span>
+                        </p>
+                        <div class="mt-2 text-right">
+                            <a href="{% url 'query' %}?q={{ cluster.get_preserved_item.title }}"
+                                class="text-primary hover:text-white text-xs underline">
+                                View items in query →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-gray-500 text-center py-8">No clusters formed yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

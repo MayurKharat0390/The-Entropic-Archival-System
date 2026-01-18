@@ -1,0 +1,31 @@
+<div class="bg-gray-800 border border-gray-700 p-6 rounded-xl mb-8 shadow-xl relative overflow-hidden">
+    <div class="absolute top-0 right-0 p-4 opacity-10">
+        <svg class="w-24 h-24 text-primary" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M2 10a8 8 0 018-8v8h8a8 8 0 11-16 0z"></path>
+            <path d="M12 2.252A8.014 8.014 0 0117.748 8H12V2.252z"></path>
+        </svg>
+    </div>
+
+    <div class="flex justify-between items-center mb-4 relative z-10">
+        <div>
+            <h3 class="text-xl font-bold text-gray-100">Storage Capacity</h3>
+            <p class="text-sm text-gray-400">Degradation Simulation Monitor</p>
+        </div>
+        <div class="text-right">
+            <div class="text-2xl font-mono font-bold text-white">
+                {{ state.available_storage|filesizeformat }}
+            </div>
+            <div class="text-xs text-gray-500">
+                of {{ state.total_storage|filesizeformat }} Remaining
+            </div>
+        </div>
+    </div>
+
+    <div class="w-full bg-gray-900 rounded-full h-6 overflow-hidden border border-gray-700 shadow-inner relative z-10">
+        <div class="bg-gradient-to-r from-red-600 via-yellow-500 to-emerald-500 h-full transition-all duration-700 ease-out flex items-center justify-end px-2"
+            style="width: {% widthratio state.available_storage state.total_storage 100 %}%;">
+            <span class="text-[10px] font-bold text-black opacity-75">{% widthratio state.available_storage
+                state.total_storage 100 %}%</span>
+        </div>
+    </div>
+</div>

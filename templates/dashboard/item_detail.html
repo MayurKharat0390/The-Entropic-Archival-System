@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto max-w-5xl">
+    <div class="mb-6 flex justify-between items-center">
+        <a href="{% url 'query' %}" class="text-gray-400 hover:text-white flex items-center">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18">
+                </path>
+            </svg>
+            Back to Search
+        </a>
+
+        <div class="flex space-x-3">
+            <form action="{% url 'item_toggle_lock' item.id %}" method="POST" class="inline">
+                {% csrf_token %}
+                {% if item.is_protected %}
+                <button type="submit"
+                    class="bg-gray-700 hover:bg-gray-600 border border-emerald-500 text-emerald-400 font-bold py-2 px-4 rounded-lg flex items-center shadow-lg shadow-emerald-900/20">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                    Vault Protected
+                </button>
+                {% else %}
+                <button type="submit"
+                    class="bg-primary hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg flex items-center shadow-lg">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z">
+                        </path>
+                    </svg>
+                    Lock in Vault
+                </button>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Main Content -->
+        <div class="lg:col-span-2 space-y-6">
+            <div class="bg-gray-800 p-8 rounded-xl border border-gray-700 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-5">
+                    <svg class="w-32 h-32 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M2 10a8 8 0 018-8v8h8a8 8 0 11-16 0z"></path>
+                    </svg>
+                </div>
+
+                <h1 class="text-3xl font-bold text-white mb-2">{{ item.title }}</h1>
+                <div class="flex items-center space-x-4 mb-6 text-sm">
+                    <span class="badge badge-{{ item.degradation_stage|lower }} px-3 py-1 rounded-full border 
+                         {% if item.degradation_stage == 'FULL' %}border-green-500 text-green-500 bg-green-500/10
+                         {% elif item.degradation_stage == 'COMPRESSED' %}border-blue-500 text-blue-500 bg-blue-500/10
+                         {% elif item.degradation_stage == 'SUMMARIZED' %}border-yellow-500 text-yellow-500 bg-yellow-500/10
+                         {% else %}border-red-500 text-red-500 bg-red-500/10{% endif %}">
+                        {{ item.get_degradation_stage_display }}
+                    </span>
+                    <span class="text-gray-400">Score: <span class="text-gray-200 font-mono">{{ item.semantic_score
+                            }}</span></span>
+                    <span class="text-gray-400">Dim: {{ item.current_size|filesizeformat }}</span>
+                </div>
+
+                {% if item.degradation_stage == 'SUMMARIZED' %}
+                <div class="bg-yellow-900/20 border border-yellow-500/30 p-6 rounded-lg">
+                    <h3 class="text-yellow-500 font-bold mb-2 flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Semantic Summary
+                    </h3>
+                    <p class="text-yellow-100 leading-relaxed font-serif text-lg">{{ item.summary }}</p>
+                </div>
+                {% elif item.degradation_stage == 'METADATA' %}
+                <div class="bg-red-900/20 border border-red-500/30 p-6 rounded-lg text-center">
+                    <p class="text-red-300 italic">Original content has been lost to decay. Only metadata remains.</p>
+                </div>
+                {% elif item.degradation_stage == 'DELETED' %}
+                <div class="bg-gray-900 border border-gray-700 p-6 rounded-lg text-center">
+                    <p class="text-gray-500">Item permanently deleted from archive.</p>
+                </div>
+                {% else %}
+                <div class="bg-gray-900/50 p-6 rounded-lg border border-gray-700">
+                    <p class="text-gray-300">File is available for full fidelity retrieval.</p>
+                    {% if item.current_file %}
+                    <a href="{{ item.current_file.url }}"
+                        class="mt-4 inline-block text-primary hover:underline">Download Original</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <div class="mt-8 border-t border-gray-700 pt-6">
+                    <h3 class="font-bold text-white mb-2">Metadata</h3>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        {% for k, v in item.metadata.items %}
+                        <div>
+                            <span class="text-gray-500 block uppercase text-xs">{{ k }}</span>
+                            <span class="text-gray-300">{{ v }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar: Transparency Log -->
+        <div class="lg:col-span-1">
+            <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-xl h-full">
+                <h3 class="font-bold text-xl mb-4 text-white flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Simulated Timeline
+                </h3>
+
+                <div class="relative border-l-2 border-gray-700 ml-3 space-y-8 pl-6 pb-4">
+                    <!-- Origin -->
+                    <div class="relative">
+                        <span
+                            class="absolute -left-[31px] bg-green-500 h-4 w-4 rounded-full border-4 border-gray-800"></span>
+                        <div class="text-sm font-bold text-green-400">Year 0</div>
+                        <div class="text-gray-400 text-xs">Ingested into Archive</div>
+                    </div>
+
+                    <!-- Audit Log Entries -->
+                    {% for log in item.audit_log %}
+                    <div class="relative">
+                        <span
+                            class="absolute -left-[31px] bg-red-500 h-4 w-4 rounded-full border-4 border-gray-800"></span>
+                        <div class="text-sm font-bold text-white">Year {{ log.year }}</div>
+                        <div class="text-xs font-mono text-gray-500 mb-1">{{ log.action }}</div>
+
+                        <div class="bg-gray-900/80 p-3 rounded-lg border border-gray-700 text-sm">
+                            <span class="text-xs text-gray-400 uppercase font-bold block mb-1">Reasoning Engine:</span>
+                            <p class="text-gray-300 italic">"{{ log.reason }}"</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    {% if item.degradation_stage == 'FULL' %}
+                    <div class="relative">
+                        <span
+                            class="absolute -left-[31px] bg-gray-500 h-4 w-4 rounded-full border-4 border-gray-800 animate-pulse"></span>
+                        <div class="text-sm font-bold text-gray-400">Present Day</div>
+                        <div class="text-gray-500 text-xs">Stable</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
